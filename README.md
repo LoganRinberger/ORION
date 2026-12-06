@@ -1,2 +1,26 @@
 # ORION
-Satellite telemetry simulator and 15-second replay dashboard.
+
+A dependency-free Python satellite telemetry simulator and a browser dashboard for replaying a 15-second experiment. All telemetry is synthetic. ORION does not connect to real spacecraft or hardware.
+
+## See the replay
+
+Open `orion-replay.html` in a browser. Play, pause, step by one second, or drag the timeline to compare the nominal and fault runs.
+
+- **T+7 s:** The injected solar fault drops output from 120 W to 15 W. The event log flags low solar output while the satellite is sunlit.
+- **T+8 s:** Battery charge starts to diverge. The simulator applies each power reading over the following second, so the effect first appears in the next sample.
+- A normal eclipse can also reduce solar output to zero. The detection rule excludes eclipse rather than treating every power drop as a fault.
+
+## Run locally
+
+Requires Python 3.10+ for the simulator and build; the replay HTML needs only a browser.
+
+```sh
+python3 orion.py --seconds 15 --output nominal.jsonl
+python3 orion.py --seconds 15 --fault-at 7 --output fault.jsonl
+python3 -m unittest -v
+python3 build_replay.py
+```
+
+On Windows, use `py` instead of `python3`. Open `dist/index.html` to view the regenerated dashboard. The build embeds the two runs into the HTML template; `dist/replay.js` draws the plots and handles playback. The offline single-file copy, `orion-replay.html`, is a snapshot of this version.
+
+The four tests check one sample per second and repeatability, the solar fault and battery response, eclipse and orbit wrap, and battery bounds plus invalid input handling.
