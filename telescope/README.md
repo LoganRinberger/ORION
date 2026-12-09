@@ -54,3 +54,7 @@ python compare_spitzer.py output/spitzer/catalog.csv spitzer_example_catalog.xml
 ```
 
 The default matches mutual nearest sky positions within 1.5 arcseconds, and records the separation and reference table row. This is a positional sanity check against a catalog from the same exposure, not an estimate of purity or completeness. Unmatched candidates are not necessarily false, and a match is not a confirmed object name.
+
+## Neural classifier lab
+
+The optional [classifier](classifier/README.md) runs on its verified SDSS cutout format. It does not alter the FITS source catalog or assign labels to the DSS / Spitzer examples.

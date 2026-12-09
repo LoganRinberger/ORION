@@ -1,0 +1,35 @@
+{
+  "classes": [
+    "galaxy",
+    "star"
+  ],
+  "train": 80,
+  "validation": 20,
+  "selected_epoch": 24,
+  "exact_duplicate_check": "No repeated byte-identical images within or across the upstream splits.",
+  "model": "One learned convolution, pooled spatial features and a linear head",
+  "test": {
+    "n": 20,
+    "per_class": [
+      15,
+      5
+    ],
+    "correct": 18,
+    "accuracy": 0.9,
+    "balanced_accuracy": 0.8666666666666667,
+    "confusion_actual_rows_predicted_cols": [
+      [
+        14,
+        1
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "review_threshold": 0.8,
+    "accepted": 18,
+    "accepted_correct": 16
+  },
+  "majority_baseline_accuracy": 0.75
+}
