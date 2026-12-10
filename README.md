@@ -2,6 +2,10 @@
 
 A dependency-free Python satellite telemetry simulator and a browser dashboard for replaying a 15-second experiment. All telemetry is synthetic. ORION does not connect to real spacecraft or hardware.
 
+## Open the combined dashboard
+
+See [Mission Dashboard setup](dashboard/README.md) for the tabbed app: **Satellite Telemetry** and **Galaxy/Star Identifier**. The standalone telemetry replay still runs without installing the classifier dependencies.
+
 ## See the replay
 
 Open `orion-replay.html` in a browser. Play, pause, step by one second, or drag the timeline to compare the nominal and fault runs.
