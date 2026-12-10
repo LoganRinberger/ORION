@@ -1,0 +1,5 @@
+astropy==8.0.3
+numpy==2.3.5
+Pillow==13.0.0
+scipy==1.17.0
+sep==1.4.1

@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORION | Sky Observation</title>
+<style>
+:root{color-scheme:dark;background:#081321;color:#edf5ff;font:1rem/1.5 system-ui,sans-serif;--muted:#aebfd3;--line:#2b455e;--mint:#79e9d0;--amber:#ffbf81;--red:#ffa1a8}
+*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:clamp(14px,4vw,38px)}p{margin:.5rem 0;color:var(--muted)}a{color:var(--mint)}h1{font-size:clamp(2.1rem,7vw,3.7rem);line-height:1.07;margin:.15em 0;letter-spacing:-.04em}h2{font-size:1.1rem;margin:0}.tag{font:700 .9rem ui-monospace,monospace;letter-spacing:.12em;color:var(--mint)}.counts{display:flex;flex-wrap:wrap;gap:8px;margin:1rem 0}.counts span{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#112137}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-bottom:.8rem}.controls label{display:flex;align-items:center;gap:.35rem}select,button{font:inherit;color:inherit;background:#172e45;border:1px solid #54738e;padding:6px 10px;border-radius:7px;min-height:42px}select{max-width:100%}button{cursor:pointer}input{accent-color:var(--mint)}:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:12px;align-items:start}figure{margin:0}.sky{position:relative;background:#000;border:1px solid var(--line);overflow:hidden;border-radius:9px}.sky img,.sky svg{display:block;width:100%;height:auto}.sky svg{position:absolute;inset:0;height:100%}.mark{fill:transparent;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer}.mark.Agrees{stroke:var(--mint)}.mark.Disagrees{stroke:var(--red)}.mark.selected{stroke:#fff;stroke-width:2.5}.mark:hover{stroke:#fff}.selection{fill:none;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}
+aside{background:#112031;border:1px solid var(--line);border-radius:10px;padding:14px}dl{margin:.6rem 0}dl>div{padding:6px 0;border-bottom:1px solid #243c53}dt{color:var(--muted);font-size:.89rem}dd{margin:0;overflow-wrap:anywhere}figcaption,footer{color:var(--muted);margin:.6rem 0}footer{margin-top:1rem}.links{display:flex;flex-wrap:wrap;gap:.3rem 1rem}@media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><div class="tag">ORION / SDSS FIELD PILOT</div><h1>Sky Observation</h1><p id="intro">One real five-band observation, replayed as an ORION capture.</p></header>
+<div class="counts" id="counts" aria-label="Observation totals"></div>
+<div class="controls">
+<label>Show <select id="filter"><option value="spectra">Spectrum references</option><option value="all">All detections</option><option value="Disagrees">Disagreements</option><option value="unmatched">No unique catalog match</option></select></label>
+<label>Source <select id="source"></select></label>
+<label><input id="outlines" type="checkbox" checked> Outlines</label>
+</div>
+<div class="grid"><figure><div class="sky"><img src="field.webp" width="2048" height="1489" alt="Composite of SDSS imaging, with faint dots and extended galaxies"><svg id="overlay" aria-hidden="true"></svg></div><figcaption>Color preview: i → red, r → green, g → blue. Mint = agrees with spectrum; pink = disagrees; gray = not evaluated. White marks the selected source.</figcaption></figure>
+<aside aria-label="Selected source" aria-live="polite"><h2 id="selection">Selected source</h2><canvas id="cutout" width="144" height="144" role="img" aria-label="Selected source close-up" style="width:100%;max-width:144px;margin-top:8px;background:#000;image-rendering:pixelated;border-radius:6px"></canvas><dl id="details"></dl></aside></div>
+<footer><p>ORION’s guess is a provisional shape rule, not the cutout neural network. Only a unique catalog match with an eligible spectrum can check a star or galaxy guess. Unmatched, ambiguous and uncertain detections remain unverified.</p>
+<div class="links"><a href="catalog.csv" download>Download catalog CSV</a><a href="https://www.sdss4.org/dr17/imaging/imaging_access/">SDSS imaging archive</a><a href="https://skyserver.sdss.org/dr17/">SkyServer DR17 catalog</a></div></footer>
+</main><script src="field.js"></script><script>
+const F=globalThis.ORION_FIELD,D=F.detections,$=id=>document.getElementById(id);
+const spectra=d=>['Star','Galaxy'].includes(d.reference?.spectrum);
+const matched=D.filter(d=>d.match==='Matched').length;
+const tested=D.filter(d=>d.outcome!=='Unverified').length;
+$('intro').append(' SDSS run / camera column / field: '+F.field+'.');
+for(const s of [D.length+' detections', matched+' unique catalog matches',D.filter(spectra).length+' star/galaxy spectra',D.filter(d=>d.outcome==='Disagrees').length+' disagreements / '+tested+' scored']){
+ const el=document.createElement('span');el.textContent=s;$('counts').append(el);
+}
+const svg=$('overlay'), NS='http://www.w3.org/2000/svg';
+svg.setAttribute('viewBox',`0 0 ${F.width} ${F.height}`);
+const background=document.querySelector('.sky img'), thumb=$('cutout'), ctx=thumb.getContext('2d');
+background.width=F.width;background.height=F.height;
+function drawCutout() {
+  ctx.clearRect(0,0,144,144);
+  if(!selected||!background.complete||!background.naturalWidth)return;
+  const edge=Math.max(32,Math.ceil(4*Math.max(selected.a,selected.b)));
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(background,selected.x-edge/2,selected.y-edge/2,edge,edge,0,0,144,144);
+}
+background.addEventListener('load',drawCutout);
+let visible=[], selected=null; const marks=new Map;
+function pick(d){
+ selected=d;
+ drawCutout();
+ for(const [id,node] of marks) node.classList.toggle('selected',id===d?.id);
+ $('selection').textContent=d?.id??'No sources in this filter';
+ $('details').replaceChildren();
+ if(!d)return;
+ $('source').value=d.id;
+ const rows={'ORION shape guess':d.guess,'Catalog match':d.match,'Spectroscopic reference':d.reference?.spectrum??'Not verified',
+ 'Comparison':d.outcome,'SDSS imaging label':d.reference?.photo??'None','SDSS object ID':d.reference?.id??'None',
+ 'Offset':d.separation==null?'Not applicable':d.separation.toFixed(3)+' arcsec','RA / Dec':d.ra.toFixed(6)+'°, '+d.dec.toFixed(6)+'°'};
+ for(const [k,v] of Object.entries(rows)){
+   const div=document.createElement('div'), dt=document.createElement('dt'), dd=document.createElement('dd');
+   dt.textContent=k;dd.textContent=v;div.append(dt,dd);$('details').append(div);
+ }
+}
+function render(){
+ const mode=$('filter').value;
+ visible=D.filter(d=>mode==='all'||(mode==='spectra'&&spectra(d))||(mode==='Disagrees'&&d.outcome==='Disagrees')||(mode==='unmatched'&&d.match!=='Matched'));
+ svg.replaceChildren();marks.clear();$('source').replaceChildren();$('source').disabled=!visible.length;
+ for(const d of visible){
+   $('source').add(new Option(d.id,d.id));
+   const ring=document.createElementNS(NS,'ellipse');
+   const attrs={cx:d.x,cy:d.y,rx:Math.max(2,d.a),ry:Math.max(2,d.b),transform:`rotate(${d.theta*180/Math.PI} ${d.x} ${d.y})`,class:'mark '+d.outcome};
+   for(const [k,v] of Object.entries(attrs))ring.setAttribute(k,v);
+   ring.addEventListener('click',()=>pick(d));marks.set(d.id,ring);svg.append(ring);
+ }
+ pick(visible.includes(selected)?selected:visible[0]);
+}
+$('filter').addEventListener('change',render);
+$('source').addEventListener('change',()=>pick(visible.find(d=>d.id===$('source').value)));
+$('outlines').addEventListener('change',()=>{svg.style.visibility=$('outlines').checked?'visible':'hidden'});
+svg.addEventListener('click',event=>{
+ if(event.target!==svg||!visible.length)return;
+ const rect=svg.getBoundingClientRect(),sx=rect.width/F.width,sy=rect.height/F.height;
+ let nearest,best=14;
+ for(const d of visible){const dist=Math.hypot(d.x*sx+rect.left-event.clientX,d.y*sy+rect.top-event.clientY);
+ if(dist<best){nearest=d;best=dist;}}
+ if(nearest)pick(nearest);
+});
+render();
+</script></body></html>
