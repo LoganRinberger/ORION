@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Replay a simulated satellite fault and inspect a star and galaxy classifier.">
+<title>ORION | Mission Dashboard</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;color:#eef6ff;background:#081321}
+*{box-sizing:border-box}
+body{margin:0}
+.mast{border-bottom:1px solid #2c455e;background:#0f1d2d}
+.wrap{max-width:1000px;margin:auto;padding:clamp(14px,4vw,32px) clamp(14px,4vw,42px) 0}
+.brand{font:800 1.45rem system-ui,sans-serif;letter-spacing:.12em}
+.subtitle{margin:.2rem 0 1rem;color:#aebfd3}
+[role=tablist]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:540px}
+[role=tab]{cursor:pointer;min-height:48px;padding:8px;border:1px solid #324f68;border-radius:8px 8px 0 0;border-bottom:0;background:#14253a;color:#c7d8eb;font:650 .95rem/1.25 system-ui,sans-serif}
+[role=tab][aria-selected=true]{background:#173c47;color:#ccfff5;box-shadow:inset 0 -3px #7ae8cf}
+:focus-visible{outline:3px solid #ffcd88;outline-offset:-4px}
+iframe{display:block;width:100%;height:1050px;border:0}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+<div class="brand">ORION</div>
+<p class="subtitle">Mission dashboard</p>
+<nav role="tablist" aria-label="ORION dashboards">
+<button type="button" id="tab-telemetry" role="tab" aria-selected="true" aria-controls="telemetry">Satellite Telemetry</button>
+<button type="button" id="tab-classifier" role="tab" aria-selected="false" aria-controls="classifier" tabindex="-1">Galaxy/Star Identifier</button>
+</nav>
+</div></header>
+<main>
+<section id="telemetry" role="tabpanel" aria-labelledby="tab-telemetry"><iframe title="Satellite telemetry replay" src="telemetry/index.html"></iframe></section>
+<section id="classifier" role="tabpanel" aria-labelledby="tab-classifier" hidden><iframe title="Galaxy and star classifier" src="classifier/index.html" loading="lazy"></iframe></section>
+<noscript><p>Open <a href="telemetry/index.html">Satellite Telemetry</a> or <a href="classifier/index.html">Galaxy/Star Identifier</a>. Both dashboards require JavaScript.</p></noscript>
+</main>
+<script>
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function select(index, focus = false) {
+  tabs.forEach((tab, i) => {
+    const active = i === index;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+  });
+  if (focus) tabs[index].focus();
+}
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener('click', () => select(index));
+  tab.addEventListener('keydown', event => {
+    const target = {ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1}[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    select(target, true);
+  });
+}
+for (const frame of document.querySelectorAll('iframe')) {
+  let observer;
+  frame.addEventListener('load', () => {
+    observer?.disconnect();
+    try {
+      const content = frame.contentDocument?.querySelector('main');
+      if (!content) return;
+      observer = new ResizeObserver(([entry]) => {
+        const height = Math.ceil(entry.borderBoxSize[0].blockSize);
+        if (height) frame.style.height = height + 'px';
+      });
+      observer.observe(content, {box: 'border-box'});
+    } catch {
+      // On file:// some browsers isolate frames; retain the scrollable fallback.
+    }
+  });
+}
+</script>
+</body>
+</html>
