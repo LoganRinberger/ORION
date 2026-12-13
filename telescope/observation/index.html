@@ -5,13 +5,24 @@
 *{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:clamp(14px,4vw,38px)}p{margin:.5rem 0;color:var(--muted)}a{color:var(--mint)}h1{font-size:clamp(2.1rem,7vw,3.7rem);line-height:1.07;margin:.15em 0;letter-spacing:-.04em}h2{font-size:1.1rem;margin:0}.tag{font:700 .9rem ui-monospace,monospace;letter-spacing:.12em;color:var(--mint)}.counts{display:flex;flex-wrap:wrap;gap:8px;margin:1rem 0}.counts span{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#112137}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-bottom:.8rem}.controls label{display:flex;align-items:center;gap:.35rem}select,button{font:inherit;color:inherit;background:#172e45;border:1px solid #54738e;padding:6px 10px;border-radius:7px;min-height:42px}select{max-width:100%}button{cursor:pointer}input{accent-color:var(--mint)}:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:12px;align-items:start}figure{margin:0}.sky{position:relative;background:#000;border:1px solid var(--line);overflow:hidden;border-radius:9px}.sky img,.sky svg{display:block;width:100%;height:auto}.sky svg{position:absolute;inset:0;height:100%}.mark{fill:transparent;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer}.mark.Agrees{stroke:var(--mint)}.mark.Disagrees{stroke:var(--red)}.mark.selected{stroke:#fff;stroke-width:2.5}.mark:hover{stroke:#fff}.selection{fill:none;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}
 aside{background:#112031;border:1px solid var(--line);border-radius:10px;padding:14px}dl{margin:.6rem 0}dl>div{padding:6px 0;border-bottom:1px solid #243c53}dt{color:var(--muted);font-size:.89rem}dd{margin:0;overflow-wrap:anywhere}figcaption,footer{color:var(--muted);margin:.6rem 0}footer{margin-top:1rem}.links{display:flex;flex-wrap:wrap;gap:.3rem 1rem}@media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style><style>
+.help-label{display:flex;align-items:center;gap:.3rem;min-height:32px}
+.help-field{min-width:0}
+.help-field select{display:block;width:100%}
+.help{position:relative;font-size:.875rem;color:var(--ink,#edf5ff)}
+.help summary{display:grid;place-items:center;width:37px;height:37px;cursor:pointer;list-style:none;border-radius:7px}
+.help summary::-webkit-details-marker{display:none}
+.help summary span{display:grid;place-items:center;width:18px;height:18px;border:1px solid #81c9d6;border-radius:50%;font:700 .76rem system-ui;color:#9ce5ec}
+.help summary:hover,.help[open] summary{background:#18384c}
+.help summary:focus-visible{outline:2px solid #79e9d0;outline-offset:1px}
+.help-text{position:absolute;inset-block-start:100%;inset-inline-start:var(--bubble-left,0px);width:min(19rem,calc(100vw - 28px));padding:10px 12px;border:1px solid #466981;background:#112839;color:#edf5ff;border-radius:8px;box-shadow:0 7px 22px #0007;z-index:5}
 </style></head><body><main>
-<header><div class="tag">ORION / SDSS FIELD PILOT</div><h1>Sky Observation</h1><p id="intro">One real five-band observation, replayed as an ORION capture.</p></header>
+<header><div class="tag">ORION / SDSS FIELD PILOT</div><h1>Sky Observation</h1><p id="intro">Five real telescope images, replayed as one ORION observation.</p><div class="help-label"><span>New to FITS?</span><details class="help"><summary aria-label="About FITS"><span aria-hidden="true">i</span></summary><div class="help-text">FITS is a file format astronomers use for images and measurements. It stores pixel values and details such as where the telescope was pointing. ORION lines up five images taken through different filters and combines three for the color preview.</div></details></div></header>
 <div class="counts" id="counts" aria-label="Observation totals"></div>
 <div class="controls">
-<label>Show <select id="filter"><option value="spectra">Spectrum references</option><option value="all">All detections</option><option value="Disagrees">Disagreements</option><option value="unmatched">No unique catalog match</option></select></label>
-<label>Source <select id="source"></select></label>
-<label><input id="outlines" type="checkbox" checked> Outlines</label>
+<div class="help-field"><div class="help-label"><label for="filter">Show</label><details class="help"><summary aria-label="About Show"><span aria-hidden="true">i</span></summary><div class="help-text">Filters which detections you can click. Spectrum references are objects SDSS identified by spreading their light into a spectrum. Disagreements show where ORION’s shape-based guess differs. A missing match is not a wrong guess.</div></details></div><select id="filter"><option value="spectra">Spectrum references</option><option value="all">All detections</option><option value="Disagrees">Disagreements</option><option value="unmatched">No unique catalog match</option></select></div>
+<div class="help-field"><div class="help-label"><label for="source">Source</label><details class="help"><summary aria-label="About Source"><span aria-hidden="true">i</span></summary><div class="help-text">A source is a patch of light ORION found in the sky image. Pick one to see its close-up, coordinates and any catalog match. ORI numbers are local IDs, not official star names.</div></details></div><select id="source"></select></div>
+<div class="help-label"><label for="outlines"><input id="outlines" type="checkbox" checked> Outlines</label><details class="help"><summary aria-label="About Outlines"><span aria-hidden="true">i</span></summary><div class="help-text">Draws an approximate ring around each detection. Toggle it off to see the same image without markers. An outline does not mean the source was confirmed.</div></details></div>
 </div>
 <div class="grid"><figure><div class="sky"><img src="field.webp" width="2048" height="1489" alt="Composite of SDSS imaging, with faint dots and extended galaxies"><svg id="overlay" aria-hidden="true"></svg></div><figcaption>Color preview: i → red, r → green, g → blue. Mint = agrees with spectrum; pink = disagrees; gray = not evaluated. White marks the selected source.</figcaption></figure>
 <aside aria-label="Selected source" aria-live="polite"><h2 id="selection">Selected source</h2><canvas id="cutout" width="144" height="144" role="img" aria-label="Selected source close-up" style="width:100%;max-width:144px;margin-top:8px;background:#000;image-rendering:pixelated;border-radius:6px"></canvas><dl id="details"></dl></aside></div>
@@ -80,4 +91,23 @@ svg.addEventListener('click',event=>{
  if(nearest)pick(nearest);
 });
 render();
+</script><script>
+const orionHelp = [...document.querySelectorAll('details.help')];
+function placeHelp(help) {
+  const left=help.getBoundingClientRect().left, width=help.querySelector('.help-text').offsetWidth;
+  help.style.setProperty('--bubble-left', Math.max(10-left,Math.min(0,document.documentElement.clientWidth-10-left-width))+'px');
+}
+orionHelp.forEach(help=>help.addEventListener('toggle',()=>{
+  if(!help.open)return;
+  for(const other of orionHelp) if(other!==help) other.open=false;
+  placeHelp(help);
+}));
+document.addEventListener('pointerdown',event=>{
+  for(const help of orionHelp) if(!help.contains(event.target))help.open=false;
+});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  for(const help of orionHelp) if(help.open){help.open=false;help.querySelector('summary').focus();}
+});
+window.addEventListener('resize',()=>orionHelp.filter(help=>help.open).forEach(placeHelp));
 </script></body></html>

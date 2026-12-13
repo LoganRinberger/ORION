@@ -3,6 +3,17 @@
 <title>ORION | Telescope Lab</title><meta name="description" content="Inspect an experimental star and galaxy classifier on real SDSS observations.">
 <style>
 :root{color-scheme:dark;--bg:#09131f;--panel:#112031;--ink:#f1f6ff;--muted:#aebfd3;--line:#2a4660;--mint:#79e9d0;--amber:#ffcb83;--red:#ff9ba1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.52 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:clamp(14px,4vw,42px)}h1{margin:.12em 0 .2em;font-size:clamp(2.2rem,7vw,4.1rem);letter-spacing:-.06em;line-height:1.08}h2{font-size:1.18rem;margin:0}.eyebrow{font:700 .84rem ui-monospace,monospace;letter-spacing:.13em;color:var(--mint)}p{color:var(--muted);margin:.35em 0}.subtitle{margin-bottom:18px}.panel{padding:clamp(12px,2.6vw,20px);background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0 0 12px}.summary,.holder,.controls{display:grid;gap:12px}.summary{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}.summary .panel{margin:0}.summary strong{display:block;font:700 clamp(1.35rem,4vw,2.2rem) ui-monospace,monospace;line-height:1.1}.summary span,small{display:block;color:var(--muted);font-size:.86rem}.holder{grid-template-columns:minmax(0,1fr) minmax(0,.88fr);align-items:start}.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.controls label{display:grid;gap:4px;font-size:.875rem;color:var(--muted)}button,select{font:inherit;border:1px solid #54738e;padding:7px 10px;min-height:41px;background:#172e45;color:var(--ink);border-radius:7px}button:disabled{opacity:.45}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.nav span{color:var(--muted);font-size:.86rem}.frame{position:relative;max-width:330px;margin:12px auto 8px;background:#020407;border:1px solid #33536c}.frame:after{content:"";position:absolute;left:calc(50% - 12%);top:calc(50% - 12%);width:24%;height:24%;border:1px dashed #79e9d0;pointer-events:none;opacity:.72}canvas{width:100%;height:auto;display:block;image-rendering:pixelated}.prediction{font:750 clamp(1.9rem,5vw,2.8rem) system-ui;line-height:1.12;margin-top:8px}.prediction[data-kind=unsure],#outcome[data-status=unsure]{color:var(--amber)}#outcome[data-status=match]{color:var(--mint)}#outcome[data-status=miss]{color:var(--red)}.score{display:grid;grid-template-columns:65px 1fr 50px;align-items:center;gap:7px;min-height:28px}.score output{text-align:right;font: .88rem ui-monospace,monospace}meter{width:100%}.reference{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}a{color:var(--mint)}footer{font-size:.86rem;color:var(--muted)}@media(max-width:580px){.holder{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls label:last-child{grid-column:1/-1}.summary{gap:6px}.summary .panel{padding:8px}.summary span{font-size:.75rem}}
+</style><style>
+.help-label{display:flex;align-items:center;gap:.3rem;min-height:32px}
+.help-field{min-width:0}
+.help-field select{display:block;width:100%}
+.help{position:relative;font-size:.875rem;color:var(--ink,#edf5ff)}
+.help summary{display:grid;place-items:center;width:37px;height:37px;cursor:pointer;list-style:none;border-radius:7px}
+.help summary::-webkit-details-marker{display:none}
+.help summary span{display:grid;place-items:center;width:18px;height:18px;border:1px solid #81c9d6;border-radius:50%;font:700 .76rem system-ui;color:#9ce5ec}
+.help summary:hover,.help[open] summary{background:#18384c}
+.help summary:focus-visible{outline:2px solid #79e9d0;outline-offset:1px}
+.help-text{position:absolute;inset-block-start:100%;inset-inline-start:var(--bubble-left,0px);width:min(19rem,calc(100vw - 28px));padding:10px 12px;border:1px solid #466981;background:#112839;color:#edf5ff;border-radius:8px;box-shadow:0 7px 22px #0007;z-index:5}
 </style></head><body><main>
 <header><div class="eyebrow">ORION / CLASSIFIER LAB</div><h1>Star or galaxy?</h1><p class="subtitle">Choose a real SDSS cutout. ORION runs the neural network in your browser and lets you check its answer.</p></header>
 <div class="summary" aria-label="Held-out evaluation">
@@ -10,16 +21,35 @@
 <div class="panel"><strong id="abstain">…</strong><span>Shown as unsure</span></div>
 <div class="panel"><strong id="misses">…</strong><span>Wrong above cutoff</span></div></div>
 <section class="panel" aria-label="Source controls"><div class="controls">
-<label for="sample">Cutout<select id="sample"></select></label>
-<label for="band">Preview band<select id="band"><option value="0">u</option><option value="1">g</option><option value="2" selected>r</option><option value="3">i</option><option value="4">z</option></select></label>
-<label for="filter">Show<select id="filter"><option value="all">All sources</option><option value="miss">Wrong guesses</option><option value="unsure">Unsure only</option></select></label>
+<div class="help-field"><div class="help-label"><label for="sample">Cutout</label><details class="help"><summary aria-label="About Cutout"><span aria-hidden="true">i</span></summary><div class="help-text">A cutout is a small square cropped from a much larger telescope image around one source. The model reads five aligned cutouts of that same spot, one per light band.</div></details></div><select id="sample"></select></div>
+<div class="help-field"><div class="help-label"><label for="band">Preview band</label><details class="help"><summary aria-label="About Preview band"><span aria-hidden="true">i</span></summary><div class="help-text">Each of u, g, r, i, and z measures a different range of wavelengths, from ultraviolet toward near-infrared. This selector changes only the picture you see. The model still uses all five.</div></details></div><select id="band"><option value="0">u</option><option value="1">g</option><option value="2" selected>r</option><option value="3">i</option><option value="4">z</option></select></div>
+<div class="help-field"><div class="help-label"><label for="filter">Show</label><details class="help"><summary aria-label="About Show"><span aria-hidden="true">i</span></summary><div class="help-text">Choose every example, only wrong guesses, or only cases marked Unsure. Unsure means the model did not pass its score cutoff. It does not mean the object has no reference label.</div></details></div><select id="filter"><option value="all">All sources</option><option value="miss">Wrong guesses</option><option value="unsure">Unsure only</option></select></div>
 </div><div class="nav"><button id="back">Previous</button><button id="next">Next</button><span id="count"></span></div></section>
 <div class="holder">
 <section class="panel"><h2 id="source-title">Source</h2><div class="frame"><canvas id="frame" width="48" height="48" role="img"></canvas></div><small>Dashed box marks the center of the cutout, not a measured source boundary. Preview changes the display only; the model reads all five bands.</small></section>
 <section class="panel" aria-label="Classification"><h2>Model result</h2><div class="prediction" id="class" role="status"></div><p id="top"></p>
 <div class="score"><label for="galaxy-bar">Galaxy</label><meter id="galaxy-bar" min="0" max="1"></meter><output id="galaxy-score"></output></div>
 <div class="score"><label for="star-bar">Star</label><meter id="star-bar" min="0" max="1"></meter><output id="star-score"></output></div>
-<div class="reference"><label><input id="reference" type="checkbox" checked> Reveal reference label</label><p>Reference: <strong id="truth"></strong></p><small id="outcome" aria-live="polite"></small></div>
+<div class="reference"><div class="help-label"><label for="reference"><input id="reference" type="checkbox" checked> Reveal reference label</label><details class="help"><summary aria-label="About Reveal reference label"><span aria-hidden="true">i</span></summary><div class="help-text">Shows the star or galaxy label supplied with this example so you can compare it with ORION’s guess. Hiding it doesn’t affect the prediction.</div></details></div><p>Reference: <strong id="truth"></strong></p><small id="outcome" aria-live="polite"></small></div>
 </section></div>
 <footer><p>This small experiment is for compatible SDSS cutouts only. Scores are not calibrated probabilities. It does not label new DSS plates, Spitzer exposures, artifacts or nebulae.</p><p>Cutouts: <a href="https://github.com/edwardjkim/dl4astro">Kim &amp; Brunner SDSS demo</a>. <a href="predictions.csv" download>Download results CSV</a>.</p></footer></main>
-<script src="payload.js"></script><script src="infer.js"></script><script src="app.js"></script></body></html>
+<script src="payload.js"></script><script src="infer.js"></script><script src="app.js"></script><script>
+const orionHelp = [...document.querySelectorAll('details.help')];
+function placeHelp(help) {
+  const left=help.getBoundingClientRect().left, width=help.querySelector('.help-text').offsetWidth;
+  help.style.setProperty('--bubble-left', Math.max(10-left,Math.min(0,document.documentElement.clientWidth-10-left-width))+'px');
+}
+orionHelp.forEach(help=>help.addEventListener('toggle',()=>{
+  if(!help.open)return;
+  for(const other of orionHelp) if(other!==help) other.open=false;
+  placeHelp(help);
+}));
+document.addEventListener('pointerdown',event=>{
+  for(const help of orionHelp) if(!help.contains(event.target))help.open=false;
+});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  for(const help of orionHelp) if(help.open){help.open=false;help.querySelector('summary').focus();}
+});
+window.addEventListener('resize',()=>orionHelp.filter(help=>help.open).forEach(placeHelp));
+</script></body></html>
