@@ -19,7 +19,7 @@ def scenarios():
     healthy = [asdict(normal[t]) for t in frames]
     return {
         "eclipse": {"samples": healthy, "nominal": None},
-        "fault": {"samples": [asdict(fault[t]) for t in frames], "nominal": healthy},
+        "fault": {"samples": [asdict(fault[t]) for t in frames], "nominal": healthy, "abortAt": depleted},
     }
 
 def main():

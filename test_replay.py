@@ -32,3 +32,13 @@ class ScenariosTest(unittest.TestCase):
         self.assertEqual(frames[5700]['solar_w'],15)
         self.assertEqual(frames[6300]['battery_pct'],0)
         self.assertGreater(nominal[6300]['battery_pct'],0)
+
+    def test_abort_timestamp_is_first_empty_sample_and_normal_never_aborts(self):
+        scenes=scenarios()
+        fault=scenes['fault']
+        self.assertEqual(fault['abortAt'],4919)
+        first=next(i for i,r in enumerate(fault['samples']) if r['time_s']==fault['abortAt'])
+        self.assertTrue(all(r['battery_pct']>0 for r in fault['samples'][:first]))
+        self.assertEqual(fault['samples'][first]['battery_pct'],0)
+        self.assertIsNone(scenes['eclipse'].get('abortAt'))
+        self.assertEqual(scenes['eclipse']['samples'][-1]['time_s'],6300)
