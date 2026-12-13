@@ -72,21 +72,4 @@ $('upload-csv').addEventListener('click',()=>{
  const link=document.createElement('a'), url=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/csv'}));
  link.href=url;link.download='orion-upload-detections.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
-const form=$('redshift-form'), answer=$('shift-result');
-function estimate(){
- const direct=$('shift-z'), rest=$('shift-rest'), observed=$('shift-observed');
- const pairs=rest.value!==''||observed.value!=='';
- if(pairs&&direct.value!==''){answer.textContent='Use either a redshift or a wavelength pair, not both.';return;}
- if(pairs&&!(rest.valueAsNumber>0&&observed.valueAsNumber>0)){answer.textContent='Enter both positive wavelengths in the same units.';return;}
- const z=pairs?observed.valueAsNumber/rest.valueAsNumber-1:direct.valueAsNumber;
- if(!Number.isFinite(z)||z<=-1){answer.textContent='Enter a measured redshift greater than −1, or a wavelength pair.';return;}
- const tag='z = '+z.toFixed(5)+' · ';
- if(z<=0){answer.textContent=tag+(z<0?'Blueshift':'No shift')+'. No cosmological distance inferred.';return;}
- if(z<.01){answer.textContent=tag+'Redshift is too small for a useful estimate here: local motion can dominate.';return;}
- const estimate=core.cosmology(z);
- if(!estimate){answer.textContent=tag+'Outside this calculator’s range (0.01 ≤ z ≤ 10).';return;}
- answer.textContent=tag+'Comoving distance ≈ '+fmt(estimate.mpc)+' Mpc · light travel time ≈ '+fmt(estimate.gyr)+' billion years. This is not the object’s age.';
-}
-form.addEventListener('submit',e=>{e.preventDefault();estimate();});
-$('shift-example').addEventListener('click',()=>{$('shift-z').value='';$('shift-rest').value='6563';$('shift-observed').value='6850';estimate();});
 })();

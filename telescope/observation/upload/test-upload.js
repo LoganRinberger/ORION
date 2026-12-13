@@ -23,10 +23,6 @@ test('rejects truncated or non-FITS data',()=>{
  a.throws(()=>core.parse(fixture().slice(0,2890)),/truncated/);
  a.throws(()=>core.parse(new ArrayBuffer(100)),/SIMPLE/);
 });
-test('redshift calculations do not assign distance to blueshift',()=>{
- a.equal(core.cosmology(-.02),null);const q=core.cosmology(6850/6563-1);
- a.ok(Math.abs(q.mpc-185.44)<2&&Math.abs(q.gyr-.593)<.01,JSON.stringify(q));
-});
 test('real FITS sample produces supported finite crops and model scores',()=>{
  if(!fs.existsSync('upload-example.fits'))return;
  const img=core.parse(read('upload-example.fits'));a.ok(img.cube);

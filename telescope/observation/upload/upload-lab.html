@@ -18,17 +18,3 @@
   <p>Scores are model outputs, not calibrated probabilities. “Unsure” means neither class cleared the demo cutoff. “Not scored” means the file or the crop is outside what this model supports. Outlines are candidates, not confirmed objects.</p>
  </div>
 </section>
-<section id="redshift-lab" aria-labelledby="redshift-heading">
- <h2 id="redshift-heading">Distance from a measured redshift</h2>
- <p>Ordinary FITS images don’t measure spectral shifts. If you already have a galaxy’s measured redshift, use it here. Or enter an identified line’s rest and observed wavelengths from a spectrum, using the same units and air/vacuum convention.</p>
- <form id="redshift-form">
-  <div class="shift-grid">
-   <label>Measured redshift (z) <input type="number" step="any" id="shift-z" placeholder="e.g. 0.044"></label>
-   <label>Rest wavelength <input type="number" min="0" step="any" id="shift-rest" placeholder="e.g. 6563"></label>
-   <label>Observed wavelength <input type="number" min="0" step="any" id="shift-observed" placeholder="e.g. 6850"></label>
-  </div>
-  <div class="upload-actions"><button type="submit">Estimate</button><button id="shift-example" type="button">Try a galaxy example</button></div>
- </form>
- <p id="shift-result" aria-live="polite"></p>
- <p>For cosmological galaxy redshifts, ORION estimates distance today (comoving) and how long light traveled, not the object’s age. See the <a href="https://www.sdss4.org/dr17/manga/manga-tutorials/how-do-i-look-at-my-data/idl/">SDSS spectrum behind the example</a>. It uses a flat universe with H₀ = 70 km/s/Mpc and Ωₘ = 0.30. Use only with an independently identified galaxy and a reliable redshift.</p>
-</section>

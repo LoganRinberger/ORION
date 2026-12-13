@@ -137,14 +137,5 @@ function classify(f,m){
  const score=Math.max(g,1-g);
  return {guess:score<m.cutoff?'Unsure':g>=.5?'Galaxy':'Star',score,galaxy:g};
 }
-function cosmology(z){
- if(!Number.isFinite(z)||z<=0||z>10)return null;
- const f=(x)=>1/Math.sqrt(.3*(1+x)**3+.7);
- function integrate(fn){const step=z/512;let a=fn(0)+fn(z);
-   for(let i=1;i<512;i++)a+=(i%2?4:2)*fn(i*step);
-   return a*step/3;
- }
- return {mpc:299792.458/70*integrate(f),gyr:977.7922216807892/70*integrate(x=>f(x)/(1+x))};
-}
-root.ORIONUpload={parse,stats,detect,features,classify,cosmology,removeLocalBackground,limit};
+root.ORIONUpload={parse,stats,detect,features,classify,removeLocalBackground,limit};
 })(globalThis);

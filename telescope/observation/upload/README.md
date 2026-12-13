@@ -38,10 +38,4 @@ guesses correct, including 23/23 stars and 4/10 galaxies. Three abstained at the
 accuracy claim; the test field is now inspected and should not be reused for
 final testing.
 
-The calculator takes a measured z or same-unit rest/observed wavelengths for
-an independently identified galaxy. It reports comoving distance and lookback
-time in flat ΛCDM, not an object's age. It omits distances for blueshifts and
-small positive shifts where local motion can dominate. A spectral model was
-not trained: an image does not contain measured redshift, and SDSS fits its
-spectral class and redshift jointly. Future spectral evaluation needs independently
-held-out spectra and template/line quality checks.
+The upload model uses image data only; it does not infer spectroscopic redshift.
