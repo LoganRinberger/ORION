@@ -1,0 +1,34 @@
+<section id="upload-lab" aria-labelledby="upload-heading">
+ <h2 id="upload-heading">Analyze a new FITS image</h2>
+ <p>Choose a file from your device. ORION processes it in this browser; it does not send your file to a server.</p>
+ <div class="upload-actions"><label for="upload-file">FITS image</label><input id="upload-file" type="file" accept=".fits,.fit,.fts,.fits.gz,.fit.gz,.fts.gz">
+ <button id="upload-example" type="button">Try an SDSS sample</button></div>
+ <details><summary>Which FITS files can I use?</summary><p>ORION detects bright patches in a 2-D FITS image or an aligned five-band SDSS cube. The experimental star/galaxy model runs only on aligned u, g, r, i, z planes in nanomaggies (marked BAND1 through BAND5 in the FITS header). A single image still gets outlines, not class scores. The browser limit is 64 MiB uncompressed. FITS tables, tile compression, and other cubes aren’t supported. .fits.gz is supported in newer browsers.</p></details>
+ <p role="status" id="upload-status">No image selected.</p>
+ <div id="upload-result" hidden>
+  <div id="upload-view" aria-label="Uploaded FITS preview">
+   <canvas id="upload-canvas" aria-label="Brightness preview of uploaded FITS image"></canvas>
+   <svg id="upload-overlay" aria-hidden="true"></svg>
+  </div>
+  <div class="upload-actions"><label for="upload-source">Detected source</label><select id="upload-source"></select>
+   <button id="upload-csv" type="button">Export detections CSV</button>
+   <a href="upload-example.fits" download>Download sample FITS</a>
+  </div>
+  <p id="upload-details" aria-live="polite"></p>
+  <p>Scores are model outputs, not calibrated probabilities. “Unsure” means neither class cleared the demo cutoff. “Not scored” means the file or the crop is outside what this model supports. Outlines are candidates, not confirmed objects.</p>
+ </div>
+</section>
+<section id="redshift-lab" aria-labelledby="redshift-heading">
+ <h2 id="redshift-heading">Distance from a measured redshift</h2>
+ <p>Ordinary FITS images don’t measure spectral shifts. If you already have a galaxy’s measured redshift, use it here. Or enter an identified line’s rest and observed wavelengths from a spectrum, using the same units and air/vacuum convention.</p>
+ <form id="redshift-form">
+  <div class="shift-grid">
+   <label>Measured redshift (z) <input type="number" step="any" id="shift-z" placeholder="e.g. 0.044"></label>
+   <label>Rest wavelength <input type="number" min="0" step="any" id="shift-rest" placeholder="e.g. 6563"></label>
+   <label>Observed wavelength <input type="number" min="0" step="any" id="shift-observed" placeholder="e.g. 6850"></label>
+  </div>
+  <div class="upload-actions"><button type="submit">Estimate</button><button id="shift-example" type="button">Try a galaxy example</button></div>
+ </form>
+ <p id="shift-result" aria-live="polite"></p>
+ <p>For cosmological galaxy redshifts, ORION estimates distance today (comoving) and how long light traveled, not the object’s age. See the <a href="https://www.sdss4.org/dr17/manga/manga-tutorials/how-do-i-look-at-my-data/idl/">SDSS spectrum behind the example</a>. It uses a flat universe with H₀ = 70 km/s/Mpc and Ωₘ = 0.30. Use only with an independently identified galaxy and a reliable redshift.</p>
+</section>
