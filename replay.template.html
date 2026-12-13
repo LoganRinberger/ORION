@@ -1,17 +1,60 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ORION | Telemetry Replay</title><meta name="description" content="Replay a simulated satellite solar power fault, one sample at a time.">
+<title>ORION | Telemetry Replay</title><meta name="description" content="Watch a simulated spacecraft through a normal eclipse or a solar array fault.">
 <style>
 :root{color-scheme:dark;--ink:#edf4fb;--muted:#a3b6ca;--line:#29405a;--cyan:#81e7ee;--amber:#ffb977;--panel:#101e30}*{box-sizing:border-box}body{margin:0;background:#081321;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(16px,4vw,42px)}header{margin-bottom:22px}.eyebrow{color:var(--cyan);font:700 .82rem/1.5 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}h1{font-size:clamp(2.3rem,7vw,4rem);line-height:1.02;margin:.1em 0 .24em;letter-spacing:-.055em}h2{margin:0;font-size:1.15rem}p{color:var(--muted);margin:.3em 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,2.5vw,20px);margin-bottom:14px}.toolbar,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 15px}button{font:inherit;font-weight:650;padding:8px 14px;border:1px solid #426482;border-radius:8px;background:#162e46;color:var(--ink);cursor:pointer}button:first-child{background:var(--cyan);color:#092135;border-color:transparent}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:3px}.bar{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;margin:12px 0 4px}.bar input{width:100%;height:26px;accent-color:var(--cyan);margin:0}.mono,output,dd{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}.legend{color:var(--muted);font-size:.9rem}.legend span::before{content:'';display:inline-block;width:20px;border-top:2px solid var(--cyan);margin-right:8px;vertical-align:middle}.legend span+span::before{border-top:2px dashed var(--amber)}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}.metrics>div{padding:9px 12px;background:#0a1727;border-radius:8px}.metrics dt{color:var(--muted);font-size:.86rem}.metrics dd{margin:0;font-size:clamp(.88rem,3vw,1.16rem)}svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--muted);font:14px system-ui}svg .grid{stroke:var(--line)}svg .nom{stroke:var(--cyan)}svg .run{stroke:var(--amber);stroke-dasharray:7 4}svg .trace{stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}svg .marker{stroke:var(--amber);stroke-dasharray:4 4;opacity:.65}svg .cursor{stroke:var(--ink);opacity:.6}svg .faultlabel{fill:var(--amber)}#event-note[data-fault=true]{color:var(--amber)}small{color:var(--muted)}@media(max-width:470px){svg text{font-size:16px}.metrics>div{padding:7px}.toolbar{gap:6px}button{padding:6px 10px}}
-</style>
-<body><main><header><div class="eyebrow">ORION-001 / Simulated mission</div><h1>Telemetry Replay</h1><p>Compare a normal run with an injected solar fault over 15 simulated seconds.</p></header>
+[hidden]{display:none!important}.picker label{margin-right:.55rem;font-weight:650}.picker select{font:inherit;color:var(--ink);background:#152c43;border:1px solid #46647f;border-radius:8px;padding:8px;max-width:100%;min-height:42px}.mission-view{display:grid;grid-template-columns:minmax(0,2fr) minmax(160px,1fr);gap:12px;margin:9px 0 10px}.power-view{display:grid;gap:7px}.power-cell,.status-pill{border-radius:8px;padding:7px 10px;background:#0a1727}.power-cell span{display:block;color:var(--muted);font-size:.9rem}.power-cell strong{font-family:ui-monospace,monospace}.power-cell small{display:block}.power-cell meter{display:block;width:100%}.status-pill{font-weight:700;color:var(--cyan)}.status-pill[data-power=degraded]{color:var(--amber)}.status-pill[data-power=eclipse]{color:#bdd1e5}.array{fill:#78e5ed}.array rect{stroke:#152e45;stroke-width:1.2}#craft[data-power=eclipse] .array{fill:#627488}#craft[data-power=degraded] .array{fill:#ffb977}.diagram-label{font:600 15px system-ui;fill:#d3e8f7}#craft{transition:transform .35s ease-out}#mission-log{padding-left:1.25rem}#mission-log li+li{margin-top:.35rem}#mission-log strong{color:#c5e4ff}@media(max-width:620px){.mission-view{grid-template-columns:1fr}.power-view{grid-template-columns:repeat(2,minmax(0,1fr))}.status-pill{grid-column:1/-1}.power-cell:last-child{grid-column:1/-1}}@media(prefers-reduced-motion:reduce){#craft{transition:none}}</style>
+<body><main><header><div class="eyebrow">ORION-001 / Simulated mission</div><h1>Telemetry Replay</h1><p>Watch the spacecraft, then use the timeline to inspect what changed.</p></header>
+<section class="panel picker" aria-label="Scenario">
+ <label for="mode">Scenario</label>
+ <select id="mode"><option value="eclipse">Normal orbit / eclipse</option><option value="fault">Solar array fault</option></select>
+ <p id="scenario-info"></p>
+</section>
 <section class="panel" aria-label="Replay controls">
-<div class="toolbar"><button id="play">Play</button><button id="back" aria-label="Back one second">−1 s</button><button id="forward" aria-label="Forward one second">+1 s</button><button id="reset">Reset</button><output id="clock" for="time" class="mono"></output></div>
-<div class="bar"><label for="time">Timeline</label><input id="time" type="range" min="0" max="15" step="1" value="0"></div>
-<div class="legend"><span>Nominal run</span><span>Fault run</span></div></section>
-<section class="panel" aria-labelledby="event-title"><h2 id="event-title">Event log</h2><p id="event-note" role="status"></p><small>Detection rule: flag solar output below 70 W while sunlit. Eclipse alone is not a fault.</small></section>
-<section class="panel" aria-labelledby="solar-title"><h2 id="solar-title">Solar output</h2><dl class="metrics"><div><dt>Nominal</dt><dd id="solar-nom"></dd></div><div><dt>Fault run</dt><dd id="solar-run"></dd></div></dl><div id="solar"></div></section>
-<section class="panel" aria-labelledby="battery-title"><h2 id="battery-title">Battery charge</h2><dl class="metrics"><div><dt>Nominal</dt><dd id="battery-nom"></dd></div><div><dt>Fault run</dt><dd id="battery-run"></dd></div></dl><div id="battery"></div><small>Zoomed scale to show the small change over 15 seconds.</small></section>
+ <div class="toolbar"><button id="play">Play</button><button id="back" aria-label="Previous frame">Previous</button><button id="forward" aria-label="Next frame">Next</button><button id="reset">Reset</button><output id="clock" for="time"></output></div>
+ <div class="bar"><label for="time">Timeline</label><input id="time" type="range" min="0" step="1" value="0"></div>
+</section>
+<section class="panel" aria-labelledby="view-title">
+ <h2 id="view-title">Spacecraft view</h2>
+ <div class="mission-view">
+ <svg id="orbit-view" viewBox="0 0 500 260" role="img" aria-label="Schematic orbit around Earth, with sunlight from the left">
+  <defs>
+   <radialGradient id="earth-color" cx="22%" cy="43%" r="78%"><stop stop-color="#63afe0"/><stop offset=".62" stop-color="#285688"/><stop offset="1" stop-color="#102941"/></radialGradient>
+   <linearGradient id="shadow"><stop stop-color="#06111f"/><stop offset="1" stop-color="#081322"/></linearGradient>
+   <clipPath id="earth-shape"><circle cx="260" cy="126" r="51"/></clipPath>
+  </defs>
+  <rect width="500" height="260" rx="12" fill="#0a1727"/>
+  <g fill="#89aabd" opacity=".65"><circle cx="36" cy="35" r="1"/><circle cx="126" cy="71" r="1.4"/><circle cx="449" cy="76" r="1"/><circle cx="417" cy="39" r="1.5"/><circle cx="164" cy="221" r="1.6"/><circle cx="475" cy="191" r="1"/><circle cx="368" cy="234" r="1.4"/><circle cx="300" cy="45" r="1"/></g>
+  <path d="M300 75H500V177H300Z" fill="url(#shadow)"/>
+  <ellipse cx="260" cy="126" rx="150" ry="57" fill="none" stroke="#7891a9" stroke-dasharray="4 5"/>
+  <circle cx="260" cy="126" r="54" fill="none" stroke="#76c8ee" opacity=".22" stroke-width="3"/>
+  <circle cx="260" cy="126" r="51" fill="url(#earth-color)"/>
+  <g clip-path="url(#earth-shape)" fill="#6cb8a1" opacity=".55"><path d="M218 104l18-15 19 5 2 10-12 11-2 22-11 8-10-14z"/><path d="M249 141l10-9 15 11-4 29-12 12-9-20z"/><path d="M270 91l15 4 16 16 2 13-13 8-6-14-12-4z"/></g>
+  <g stroke="#ffd386" stroke-width="2" opacity=".8" fill="none"><path d="M45 95H92l-8-5m8 5-8 5M45 126H92l-8-5m8 5-8 5M45 157H92l-8-5m8 5-8 5"/></g>
+  <circle cx="28" cy="126" r="11" fill="#ffd386"/>
+  <text x="22" y="67" class="diagram-label">Sunlight</text><text x="435" y="170" class="diagram-label" text-anchor="middle">Earth shadow</text>
+  <text x="260" y="204" class="diagram-label" text-anchor="middle">Earth</text>
+  <g id="craft" data-power="generating">
+   <g class="array"><rect x="-32" y="-7" width="22" height="14" rx="2"/><rect x="10" y="-7" width="22" height="14" rx="2"/></g>
+   <path d="M-21-7V7M21-7V7" stroke="#0b283f" opacity=".7"/>
+   <rect x="-10" y="-10" width="20" height="20" rx="4" stroke="#75abc5" fill="#dbeaf5"/>
+   <path d="M0-10V-17l6-4" stroke="#d1e9f4" stroke-width="2" fill="none"/>
+  </g>
+  <text id="scene-clock" x="16" y="244" class="diagram-label"></text>
+ </svg>
+ <div class="power-view">
+  <div class="status-pill" id="scene-status"></div>
+  <div class="power-cell"><span>Solar arrays</span><strong id="scene-solar"></strong></div>
+  <div class="power-cell"><span>Battery</span><strong id="scene-battery"></strong><meter id="battery-meter" min="0" max="100" value="80" aria-label="Battery charge percentage"></meter><small id="battery-flow"></small></div>
+  <div class="power-cell"><span>Onboard systems</span><strong id="scene-load"></strong></div>
+ </div></div>
+ <small>Orbit and shadow are schematic, not to scale. The animation follows the selected telemetry frame.</small>
+</section>
+<section class="panel" aria-labelledby="event-title">
+ <h2 id="event-title">Mission log</h2><p id="event-note" role="status"></p><ul id="mission-log"></ul><small>ORION flags low solar output only while sunlit. A normal eclipse is not a fault.</small>
+</section>
+<section class="panel" aria-labelledby="solar-title"><h2 id="solar-title">Solar output</h2><dl class="metrics"><div><dt id="solar-label">Scenario</dt><dd id="solar-run"></dd></div><div class="baseline" hidden><dt>Healthy baseline</dt><dd id="solar-nom"></dd></div></dl><div id="solar"></div></section>
+<section class="panel" aria-labelledby="battery-title"><h2 id="battery-title">Battery charge</h2><dl class="metrics"><div><dt>Scenario</dt><dd id="battery-run"></dd></div><div class="baseline" hidden><dt>Healthy baseline</dt><dd id="battery-nom"></dd></div></dl><div id="battery"></div><small>Chart zooms in on the charge range for each scenario.</small></section>
 </main>
 <script id="data" type="application/json">__SIMULATION__</script>
 <script src="replay.js"></script></body></html>
