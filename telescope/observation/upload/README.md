@@ -26,6 +26,7 @@ python make_sample.py /path/to/scout-output/aligned-ugriz.fits upload-example.fi
 node --test test-upload.js
 # After running the dashboard build and the sky observation assembler:
 python install_upload.py /path/to/dashboard/dist upload-example.fits
+python bridge/install_bridge.py /path/to/dashboard/dist
 ```
 
 The model is regularized logistic regression over two r-band shape features

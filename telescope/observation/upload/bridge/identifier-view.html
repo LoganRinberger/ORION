@@ -1,0 +1,20 @@
+<nav class="inspect-tabs" aria-label="Identifier data">
+ <button type="button" id="inspect-demo" aria-pressed="true">SDSS Demo</button>
+ <button type="button" id="inspect-local" aria-pressed="false">Your Upload</button>
+</nav>
+<section class="panel" id="inspect-upload-panel" aria-labelledby="inspect-title" hidden>
+ <h2 id="inspect-title">Your Upload</h2>
+ <p id="inspect-file" role="status">Choose a FITS file in Sky Observation to inspect it here.</p>
+ <button type="button" id="inspect-back">Back to Sky Observation</button>
+ <div id="inspect-result" hidden>
+  <div class="inspect-controls">
+   <label for="inspect-source">Detection<select id="inspect-source"></select></label>
+   <label for="inspect-band">Preview band<select id="inspect-band"></select></label>
+  </div>
+  <div class="inspect-grid">
+   <figure><canvas id="inspect-canvas" width="48" height="48" role="img" aria-label="FITS detection cutout"></canvas><figcaption id="inspect-caption"></figcaption></figure>
+   <div><h3 id="inspect-verdict"></h3><p id="inspect-scores"></p><p id="inspect-provenance"></p><p id="inspect-position"></p></div>
+  </div>
+ </div>
+ <small>The upload is held only in this dashboard page. Refreshing clears it. The SDSS Demo uses a different model and dataset.</small>
+</section>
