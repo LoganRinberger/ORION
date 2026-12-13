@@ -17,7 +17,7 @@ class Telemetry:
     battery_pct: float
 
 
-def simulate(seconds: int, fault_at: int | None = None):
+def simulate(seconds: int, fault_at: int | None = None, *, power_profile=None):
     """Yield one sample at t=0 and after each simulated second."""
     if seconds < 0 or (fault_at is not None and not 0 <= fault_at <= seconds):
         raise ValueError("duration must be nonnegative; fault time must be within it")
@@ -29,6 +29,8 @@ def simulate(seconds: int, fault_at: int | None = None):
             15.0 if fault_at is not None and t >= fault_at else 120.0
         )
         load_w = 70.0
+        if power_profile is not None:
+            solar_w, load_w = power_profile(t, in_eclipse, solar_w, load_w)
         yield Telemetry(
             "ORION-001", t, round(100 * phase, 3), 550.0, in_eclipse,
             solar_w, load_w, round(battery_wh, 4)

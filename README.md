@@ -8,10 +8,9 @@ See [Mission Dashboard setup](dashboard/README.md) for the tabbed app: **Satelli
 
 ## See the replay
 
-Open `orion-replay.html` in a browser. Choose **Normal orbit / eclipse** or **Solar array fault**, then play, pause, step through frames or scrub the timeline. The spacecraft view shows the same data as the charts. In the normal replay the panels go dark in Earth's shadow and recover without a fault alert; fault mode retains the healthy baseline beside the fault run. Both use the same timestamps and chart scales. Switching modes pauses the replay at the same time for comparison. The original fault still starts at T+7 s. In the fault run the battery reaches zero at T+81:59; playback freezes there and reports “Battery Failure. Mission Aborted.” The shared chart scale and healthy run still extend to T+105:00. The frozen position is the last reported point, not a physical change to the orbit.
+Open `orion-replay.html` in a browser. Choose **Normal orbit / eclipse** or **Solar array fault**, then play, pause, step through frames or scrub the timeline. The spacecraft view shows the same data as the charts. In the normal replay the panels go dark in Earth's shadow and recover without a fault alert; fault mode retains the healthy baseline beside the fault run. Both use the same timestamps and chart scales. Switching modes pauses the replay at the same time for comparison. Mission Control pauses at T+12:00 for one of five modeled actions. Two restore usable power; the other three end in battery depletion at different times. The fault replay freezes on loss of power, while either successful response can reach T+105:00. Try a different response jumps straight back to the decision.
 
-- **T+7 s:** The injected solar fault drops output from 120 W to 15 W. The event log flags low solar output while the satellite is sunlit.
-- **T+8 s:** Battery charge starts to diverge. The simulator applies each power reading over the following second, so the effect first appears in the next sample.
+- **T+12:00:** Solar output drops from 120 W to 15 W in sunlight, triggering the Mission Control prompt. The healthy comparison continues to use the same timestamps.
 - A normal eclipse can also reduce solar output to zero. The detection rule excludes eclipse rather than treating every power drop as a fault.
 
 ## Run locally
