@@ -7,14 +7,18 @@ const timeLabel=s=>s<60?s+" s":Math.floor(s/60)+":"+String(s%60).padStart(2,"0")
 const faultAt=cases=>cases.find(r=>!r.in_eclipse&&r.solar_w<r.load_w)?.time_s;
 function history(rows,n){
  const entries=[];
+ let alerted=false;
  for(let i=0;i<=n;i++){
    const a=rows[i],b=rows[i-1];
    if(!b)entries.push([a.time_s,"Event",a.in_eclipse?"Replay starts in Earth’s shadow.":"Replay starts in sunlight."]);
-   else if(a.in_eclipse!==b.in_eclipse)entries.push([a.time_s,"Event",a.in_eclipse?"Entered eclipse. Solar output fell to zero as expected.":"Returned to sunlight. Solar power is back."]);
-   if(!a.in_eclipse&&a.solar_w<a.load_w&&(!b||b.in_eclipse||b.solar_w>=b.load_w)){
+   else if(a.in_eclipse!==b.in_eclipse)entries.push([a.time_s,"Event",a.in_eclipse?"Entered eclipse. Solar output is zero in shadow.":a.solar_w<a.load_w?"Returned to sunlight. The faulty array only supplies "+a.solar_w+" W.":"Returned to sunlight. Solar power is back."]);
+   if(!a.in_eclipse&&a.solar_w<a.load_w&&!alerted){
      entries.push([a.time_s,"Event","Solar array output fell to "+a.solar_w+" W in sunlight."]);
      entries.push([a.time_s,"ORION alert","Low solar output while sunlit."]);
+     alerted=true;
    }
+   if(b&&a.battery_pct===0&&b.battery_pct>0)
+     entries.push([a.time_s,"Event","Battery depleted. Available power can no longer meet system demand."]);
  }
  return entries;
 }
@@ -25,8 +29,8 @@ function chart(id,key,ticks,unit){
  const x=s=>l+(r-l)*s/duration, y=n=>b-(b-t)*(n-ticks[0])/(ticks.at(-1)-ticks[0]);
  const path=data=>data.slice(0,current+1).map((v,i)=>(i?"L":"M")+x(v.time_s)+" "+y(v[key])).join(" ");
  const ticksY=ticks.map(n=>`<path class="grid" d="M${l} ${y(n)}H${r}"/><text x="${l-7}" y="${y(n)+4}" text-anchor="end">${n}</text>`).join("");
- const marks=mode==="fault"?[0,5,10,15]:[0,1800,3600,5400,6300];
- const ticksX=marks.map(n=>`<text x="${x(n)}" y="133" text-anchor="middle">${mode==="fault"?n+"s":n/60+"m"}</text>`).join("");
+ const marks=[0,1800,3600,5400,6300];
+ const ticksX=marks.map(n=>`<text x="${x(n)}" y="133" text-anchor="middle">${n/60+"m"}</text>`).join("");
  const alarm=faultAt(rows), step=rows[current];
  const faultMarker=alarm===undefined?"":`<path class="marker" d="M${x(alarm)} 17V${b}"/><text class="faultlabel" x="${x(alarm)}" y="13" text-anchor="middle">Fault · ${alarm}s</text>`;
  target.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${id} chart through ${timeLabel(step.time_s)}, unit ${unit}">${ticksY}${ticksX}${faultMarker}
@@ -45,7 +49,7 @@ function showScene(row){
  $("scene-solar").textContent=row.solar_w+" W";
  $("scene-battery").textContent=row.battery_pct.toFixed(2)+"%";
  $("battery-meter").value=row.battery_pct;
- $("battery-flow").textContent=net>0?(row.battery_pct>=100?"Full · surplus power":`Charging · +${net} W`):net<0?`Powering systems · ${-net} W out`:"Holding steady";
+ $("battery-flow").textContent=row.battery_pct===0&&net<0?"Depleted · "+(-net)+" W shortfall":net>0?(row.battery_pct>=100?"Full · surplus power":`Charging · +${net} W`):net<0?`Powering systems · ${-net} W out`:"Holding steady";
  $("scene-load").textContent=row.load_w+" W";
 }
 function render(){
@@ -55,7 +59,7 @@ function render(){
  $("clock").textContent="T+"+timeLabel(row.time_s)+" / "+timeLabel(rows[end].time_s);
  $("back").disabled=current===0;$("forward").disabled=current===end;
  $("play").textContent=timer?"Pause":current===end?"Replay":"Play";
- $("scenario-info").textContent=mode==="eclipse"?"A compressed replay of one 95-minute toy orbit, plus 10 minutes back in sunlight. Frames show five-minute steps and the exact eclipse boundary.":"One second per frame. The solar array fails at T+7 s while still in sunlight. Compare it with the healthy baseline.";
+ $("scenario-info").textContent=mode==="eclipse"?"A compressed replay of a 95-minute toy orbit plus 10 minutes back in sunlight. Shares the exact clock and chart scales with Fault mode.":"Same 105-minute timeline. The array fails at T+7 s and stays degraded after eclipse. The healthy baseline shows the same orbit without the fault.";
  document.querySelectorAll(".baseline").forEach(e=>e.hidden=!nominal);
  $("solar-label").textContent=nominal?"Fault run":"Normal orbit";
  $("solar-run").textContent=row.solar_w+" W";
@@ -63,7 +67,7 @@ function render(){
  if(nominal){$("solar-nom").textContent=nominal[current].solar_w+" W";$("battery-nom").textContent=nominal[current].battery_pct.toFixed(3)+"%";}
  const entries=history(rows,current), alert=entries.some(x=>x[1]==="ORION alert");
  const note=$("event-note");note.dataset.fault=alert;
- const summary=alert?"Alert: low solar power in sunlight.":row.in_eclipse?"No fault alert: zero solar power is expected in eclipse.":"No unexpected power loss.";
+ const summary=alert?(row.in_eclipse?"In eclipse. Earlier solar fault remains on record; no new solar alert in shadow.":"Alert: low solar power in sunlight."):row.in_eclipse?"No fault alert: zero solar power is expected in eclipse.":"No unexpected power loss.";
  if(note.textContent!==summary)note.textContent=summary;
  const log=$("mission-log");
  log.replaceChildren(...entries.map(([s,label,detail])=>{
@@ -73,17 +77,17 @@ function render(){
  }));
  showScene(row);
  chart("solar","solar_w",[0,60,120],"watts");
- chart("battery","battery_pct",mode==="fault"?[79.9,80,80.1,80.25]:[60,70,80,90,100],"percent");
+ chart("battery","battery_pct",[0,25,50,75,100],"percent");
 }
 function stop(){if(timer!==null){clearInterval(timer);timer=null;}}
 function seek(value){stop();current=Math.min(run().length-1,Math.max(0,value));render();}
 $("play").onclick=()=>{
  if(timer!==null){stop();render();return;}
  if(current===run().length-1)current=0;
- timer=setInterval(()=>{current++;if(current>=run().length-1)stop();render();},mode==="fault"?1000:700);
+ timer=setInterval(()=>{current++;if(current>=run().length-1)stop();render();},700);
  render();
 };
-$("mode").onchange=e=>{if(Object.hasOwn(scenarios,e.target.value)){mode=e.target.value;seek(0);}};
+$("mode").onchange=e=>{if(Object.hasOwn(scenarios,e.target.value)){mode=e.target.value;seek(current);}};
 $("back").onclick=()=>seek(current-1);
 $("forward").onclick=()=>seek(current+1);
 $("reset").onclick=()=>seek(0);

@@ -1,6 +1,6 @@
 # ORION
 
-A dependency-free Python satellite telemetry simulator and a browser dashboard with a spacecraft view, a compressed normal eclipse and a 15-second solar fault. All telemetry is synthetic. ORION does not connect to real spacecraft or hardware.
+A dependency-free Python satellite telemetry simulator and a browser dashboard with a spacecraft view, a compressed 105-minute replay for both a normal eclipse and a persistent solar fault. All telemetry is synthetic. ORION does not connect to real spacecraft or hardware.
 
 ## Open the combined dashboard
 
@@ -8,7 +8,7 @@ See [Mission Dashboard setup](dashboard/README.md) for the tabbed app: **Satelli
 
 ## See the replay
 
-Open `orion-replay.html` in a browser. Choose **Normal orbit / eclipse** or **Solar array fault**, then play, pause, step through frames or scrub the timeline. The spacecraft view shows the same data as the charts. In the normal replay the panels go dark in Earth's shadow and recover without a fault alert; fault mode retains the healthy baseline beside the fault run.
+Open `orion-replay.html` in a browser. Choose **Normal orbit / eclipse** or **Solar array fault**, then play, pause, step through frames or scrub the timeline. The spacecraft view shows the same data as the charts. In the normal replay the panels go dark in Earth's shadow and recover without a fault alert; fault mode retains the healthy baseline beside the fault run. Both use the same timestamps and chart scales. Switching modes pauses the replay at the same time for comparison. The original fault still starts at T+7 s.
 
 - **T+7 s:** The injected solar fault drops output from 120 W to 15 W. The event log flags low solar output while the satellite is sunlit.
 - **T+8 s:** Battery charge starts to diverge. The simulator applies each power reading over the following second, so the effect first appears in the next sample.

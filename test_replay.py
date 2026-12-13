@@ -15,10 +15,20 @@ class ScenariosTest(unittest.TestCase):
         self.assertGreater(frames[6000]['battery_pct'],frames[5700]['battery_pct'])
         self.assertEqual(alerts(scene['samples']),[])
 
-    def test_fault_replay_keeps_t7_and_nominal_comparison(self):
-        scene=scenarios()['fault']
+    def test_fault_replay_shares_the_full_timeline_and_baseline(self):
+        scenes=scenarios()
+        scene=scenes['fault']
+        frames={r['time_s']:r for r in scene['samples']}
+        nominal={r['time_s']:r for r in scene['nominal']}
+        self.assertEqual(list(frames),[r['time_s'] for r in scenes['eclipse']['samples']])
+        self.assertEqual(scene['nominal'],scenes['eclipse']['samples'])
+        self.assertEqual(list(frames)[-1],6300)
         self.assertEqual(alerts(scene['samples'])[0],7)
         self.assertEqual(alerts(scene['nominal']),[])
-        self.assertEqual(scene['samples'][7]['solar_w'],15)
-        self.assertEqual(scene['nominal'][7]['solar_w'],120)
-        self.assertLess(scene['samples'][8]['battery_pct'],scene['nominal'][8]['battery_pct'])
+        self.assertEqual(frames[7]['solar_w'],15)
+        self.assertEqual(nominal[7]['solar_w'],120)
+        self.assertLess(frames[8]['battery_pct'],nominal[8]['battery_pct'])
+        self.assertEqual(frames[3705]['solar_w'],0)
+        self.assertEqual(frames[5700]['solar_w'],15)
+        self.assertEqual(frames[6300]['battery_pct'],0)
+        self.assertGreater(nominal[6300]['battery_pct'],0)

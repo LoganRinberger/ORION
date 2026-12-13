@@ -7,12 +7,19 @@ from orion import simulate
 ROOT = Path(__file__).resolve().parent
 
 def scenarios():
-    orbit = list(simulate(6300))
-    frames = sorted(set(range(0, 6301, 300)) | {3705, 5700})
+    duration = 6300
+    fault_at = 7
+    normal = list(simulate(duration))
+    fault = list(simulate(duration, fault_at))
+    depleted = next((r.time_s for r in fault if r.battery_pct == 0), None)
+    times = set(range(0, duration + 1, 300)) | {5, fault_at, fault_at + 1, 15, 3705, 5700}
+    if depleted is not None:
+        times.add(depleted)
+    frames = sorted(times)
+    healthy = [asdict(normal[t]) for t in frames]
     return {
-        "eclipse": {"samples": [asdict(orbit[t]) for t in frames], "nominal": None},
-        "fault": {"samples": [asdict(r) for r in simulate(15, 7)],
-                  "nominal": [asdict(r) for r in simulate(15)]},
+        "eclipse": {"samples": healthy, "nominal": None},
+        "fault": {"samples": [asdict(fault[t]) for t in frames], "nominal": healthy},
     }
 
 def main():
